@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Preview Statis · Bali Pondok Spa — Reservasi 2 Tahap</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%23f3e6cb' stroke='%236b4226'/%3E%3Ccircle cx='24' cy='19' r='7' fill='%23c8963e'/%3E%3Cpath d='M6 33c5-6 10-9 18-9s13 3 18 9' stroke='%236b4226' stroke-width='2.4' fill='none'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   Design tokens — disalin dari apps/web/src/app/globals.css (@theme)
+   Identitas: brown / cream / white / green
+   ============================================================ */
+:root {
+  --brand: #6b4226;
+  --brand-dark: #543723;
+  --brand-2: #a0522d;
+  --accent: #c8963e;
+  --accent-soft: #f3e6cb;
+  --success: #4f7942;
+  --success-soft: #e8f0e4;
+  --warning: #d9a441;
+  --warning-soft: #fbefd3;
+  --danger: #9b2c2c;
+  --danger-soft: #f7e2e0;
+  --bg: #faf6ef;
+  --surface: #ffffff;
+  --fg: #2b1d14;
+  --muted: #7a6a5c;
+  --line: #e5d9c5;
+  --line-strong: #d3c2a6;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --radius-card: 0.5rem;
+}
+
+* { box-sizing: border-box; border-color: var(--line); }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.5;
+}
+h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--accent-soft); color: var(--fg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Pola titik khas Bali (utility .bali-pattern asli) */
+.bali-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(200, 150, 62, 0.28) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 640px) { .wrap { padding: 0 24px; } }
+
+/* ---------- Top bar ---------- */
+.topbar { background: var(--brand); color: #f3e6cb; font-size: 12px; }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); display: inline-block; }
+.lang { display: inline-flex; gap: 4px; align-items: center; }
+.lang button { border: 1px solid rgba(255,255,255,.25); background: transparent; color: #efe3cf; border-radius: 6px; font-size: 10px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
+.lang button.active { background: var(--accent); color: var(--fg); border-color: var(--accent); }
+
+/* ---------- Header ---------- */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.brand-logo { display: flex; align-items: center; gap: 10px; }
+.brand-logo .mark { width: 42px; height: 42px; flex: none; }
+.brand-logo .word { line-height: 1.05; }
+.brand-logo .word b { font-family: var(--font-serif); font-size: 17px; letter-spacing: .06em; color: var(--brand); display: block; }
+.brand-logo .word span { font-size: 9px; letter-spacing: .28em; color: var(--muted); }
+.main-nav { display: none; gap: 26px; font-size: 14px; font-weight: 600; color: var(--fg); }
+.main-nav a:hover { color: var(--brand-2); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn { position: relative; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; color: var(--muted); cursor: pointer; }
+.icon-btn:hover { background: var(--bg); color: var(--fg); }
+.icon-btn .badge-dot { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.menu-toggle { display: inline-flex; }
+@media (min-width: 768px) { .main-nav { display: flex; } .menu-toggle { display: none; } }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; font-size: 14px; padding: 10px 18px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-lg { padding: 13px 24px; font-size: 15px; }
+.btn-secondary { background: var(--surface); color: var(--fg); border-color: var(--line-strong); }
+.btn-secondary:hover { background: var(--bg); }
+.btn-ghost { background: transparent; color: var(--brand); }
+.btn-ghost:hover { background: var(--accent-soft); }
+.btn-block { width: 100%; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 40px 0 8px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-size: 34px; line-height: 1.1; margin-top: 6px; }
+.hero p { margin-top: 12px; color: var(--muted); font-size: 14.5px; max-width: 640px; }
+.hero strong { color: var(--fg); font-weight: 700; }
+@media (min-width: 640px) { .hero h1 { font-size: 40px; } .hero { padding-top: 56px; } }
+
+/* ---------- Steps ---------- */
+.steps { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin: 24px 0 24px; list-style: none; padding-left: 0; }
+.steps li { display: flex; align-items: center; gap: 8px; flex: 1; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.steps .num { width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex: none; }
+.steps li.active { color: var(--brand); }
+.steps li.active .num { background: var(--brand); border-color: var(--brand); color: #fff; }
+.steps li.done { color: var(--success); }
+.steps li.done .num { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+.steps .connector { flex: 1; height: 1px; background: var(--line); }
+.step-label { display: none; }
+@media (min-width: 640px) { .step-label { display: inline; } }
+
+/* ---------- Grid form + aside ---------- */
+.layout { display: grid; gap: 32px; padding-bottom: 64px; }
+@media (min-width: 1024px) { .layout { grid-template-columns: 1.35fr 0.65fr; } .aside { position: sticky; top: 88px; align-self: start; } }
+
+.section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.section-head h2 { font-size: 21px; }
+.section-head .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.filters { display: inline-flex; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 2px; }
+.filters button { border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 7px 11px; border-radius: 6px; cursor: pointer; }
+.filters button.active { background: var(--surface); color: var(--brand); box-shadow: 0 1px 2px rgba(43,29,20,.08); }
+
+/* ---------- Treatment list ---------- */
+.treatments { margin-top: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; overflow: hidden; }
+.treatment { display: flex; width: 100%; gap: 12px; align-items: flex-start; text-align: left; padding: 13px 16px; background: transparent; border: 0; border-top: 1px solid var(--line); cursor: pointer; }
+.treatment:first-child { border-top: 0; }
+.treatment:hover { background: rgba(250,246,239,.6); }
+.treatment.selected { background: rgba(243,230,203,.4); }
+.treatment .radio { margin-top: 3px; width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.treatment.selected .radio { background: var(--brand); border-color: var(--brand); }
+.treatment.selected .radio::after { content: ""; width: 6px; height: 6px; border-radius: 999px; background: #fff; }
+.treatment .body { flex: 1; min-width: 0; }
+.treatment .name { font-size: 13.5px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.treatment .desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.treatment .meta { display: flex; gap: 14px; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+.treatment .meta span { display: inline-flex; align-items: center; gap: 4px; }
+.treatment .meta svg { width: 12px; height: 12px; }
+.treatment .price { text-align: right; flex: none; }
+.treatment .price b { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.treatment .price span { display: block; font-size: 9.5px; color: var(--muted); }
+.tag { font-size: 9px; font-weight: 700; border: 1px solid rgba(200,150,62,.35); background: var(--accent-soft); color: var(--brand); border-radius: 4px; padding: 1px 5px; }
+.tag.muted { border-color: var(--line); background: var(--bg); color: var(--muted); }
+
+/* ---------- Jadwal ---------- */
+.block { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+.block h3 { font-size: 18px; }
+.block .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.date-strip { display: flex; gap: 6px; overflow-x: auto; padding: 16px 0 4px; }
+.date-chip { min-width: 58px; flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 6px; text-align: center; cursor: pointer; color: var(--fg); }
+.date-chip:hover { border-color: var(--accent); }
+.date-chip .wd { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: block; }
+.date-chip .day { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; display: block; }
+.date-chip .mo { font-size: 9px; color: var(--muted); display: block; }
+.date-chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.date-chip.active .wd, .date-chip.active .mo { color: rgba(255,255,255,.72); }
+
+.slots-head { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
+.slots-head .label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.slots-head .label i { color: var(--danger); font-style: normal; }
+.slots-head .hint { font-size: 10.5px; color: var(--muted); }
+.slot-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 14px 0 6px; }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (min-width: 640px) { .slots { grid-template-columns: repeat(5, 1fr); } }
+.slot { height: 40px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--fg); }
+.slot:hover { border-color: var(--accent); background: rgba(243,230,203,.4); }
+.slot.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.slot:disabled { opacity: .45; cursor: not-allowed; background: var(--bg); }
+.slot-note { font-size: 10.5px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+/* ---------- Fields ---------- */
+.field { margin-top: 16px; }
+.field > label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+.field .req { color: var(--danger); }
+.field .hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+.input, .select, .textarea { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--fg); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,150,62,.25); }
+.input[readonly] { background: rgba(250,246,239,.7); color: var(--muted); }
+.textarea { min-height: 88px; resize: vertical; }
+.grid-2 { display: grid; gap: 16px; }
+@media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Bed panel ---------- */
+.bed-panel { margin-top: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 14px 16px; }
+.bed-panel .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.bed-panel .head b { font-size: 12.5px; }
+.bed-panel .count { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.bed-panel .count.ok { color: var(--success); }
+.beds { display: grid; gap: 6px; margin-top: 10px; }
+@media (min-width: 640px) { .beds { grid-template-columns: 1fr 1fr; } }
+.bed { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--line); background: rgba(250,246,239,.6); border-radius: 6px; padding: 7px 10px; font-size: 11.5px; }
+.bed.free { border-color: rgba(79,121,66,.3); background: rgba(232,240,228,.4); }
+.bed .bn { font-weight: 600; }
+.bed .area { font-size: 10px; color: var(--muted); display: block; }
+.bed .st { font-size: 10px; font-weight: 700; color: var(--warning); flex: none; }
+.bed.free .st { color: var(--success); }
+.bed-panel .note { font-size: 11px; color: var(--muted); margin-top: 9px; line-height: 1.6; }
+
+/* ---------- Step 2 ---------- */
+.detail-card { margin-top: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; overflow: hidden; }
+.detail-card .cap { background: rgba(250,246,239,.6); border-bottom: 1px solid var(--line); padding: 10px 16px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.drow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.drow:first-of-type { border-top: 0; }
+.drow .k { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.drow .v { max-width: 60%; text-align: right; font-size: 14px; font-weight: 500; }
+.drow .v small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.total-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); background: rgba(250,246,239,.4); padding: 12px 16px; }
+.total-bar .lbl { color: var(--muted); font-size: 14px; }
+.total-bar .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.total-bar .amt { font-family: var(--font-serif); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.form-cap { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 22px; }
+.trust { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.55; }
+.trust svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; }
+
+/* ---------- Aside ringkasan ---------- */
+.aside-card { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; overflow: hidden; }
+.aside-card .head { background: rgba(243,230,203,.4); border-bottom: 1px solid var(--line); padding: 16px 20px; }
+.aside-card .head .cap { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
+.aside-card .head h3 { font-size: 18px; margin-top: 2px; }
+.aside-rows { padding: 14px 20px; display: grid; gap: 12px; font-size: 14px; }
+.aside-rows .r { display: flex; justify-content: space-between; gap: 16px; }
+.aside-rows .r .k { color: var(--muted); }
+.aside-rows .r .v { font-weight: 600; text-align: right; }
+.aside-rows .r .v small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+.aside-total { border-top: 1px solid var(--line); padding: 14px 20px; }
+.aside-total .r { display: flex; align-items: flex-end; justify-content: space-between; }
+.aside-total .lbl { color: var(--muted); font-size: 14px; }
+.aside-total .amt { font-family: var(--font-serif); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.aside-total .fine { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.aside-trust { border-top: 1px solid var(--line); background: rgba(250,246,239,.4); padding: 16px 20px; display: grid; gap: 10px; }
+.policy { margin-top: 12px; border: 1px solid rgba(217,164,65,.3); background: var(--warning-soft); border-radius: 8px; padding: 10px 12px; font-size: 10.5px; line-height: 1.6; color: #6f5310; }
+
+/* ---------- Success ---------- */
+.success-card { max-width: 640px; margin: 0 auto; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; overflow: hidden; text-align: center; }
+.success-card .top { background: rgba(232,240,228,.55); border-bottom: 1px solid var(--line); padding: 28px 24px 22px; }
+.success-card .check { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 999px; background: var(--success); color: #fff; display: flex; align-items: center; justify-content: center; }
+.success-card h2 { font-size: 24px; }
+.success-card .top p { color: var(--muted); font-size: 13.5px; margin-top: 8px; line-height: 1.6; }
+.code-box { margin: 18px auto 0; max-width: 340px; border: 1px dashed var(--line-strong); background: var(--bg); border-radius: 8px; padding: 12px; }
+.code-box .cap { font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.code-box .code { font-family: var(--font-serif); font-size: 24px; font-weight: 700; letter-spacing: .08em; margin-top: 4px; }
+.success-card .body { padding: 20px 24px 26px; text-align: left; display: grid; gap: 12px; font-size: 13.5px; }
+.success-card .body .r { display: flex; justify-content: space-between; gap: 12px; }
+.success-card .body .r .k { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); padding: 4px 12px; font-size: 11.5px; font-weight: 700; }
+.success-card .actions { padding: 0 24px 26px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Notification panel (demo tombol X) ---------- */
+.backdrop { position: fixed; inset: 0; background: rgba(43,29,20,.55); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.backdrop.show { opacity: 1; pointer-events: auto; }
+.notif { position: fixed; top: 76px; right: 16px; width: min(360px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 44px rgba(43,29,20,.22); z-index: 50; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .12s, transform .12s; overflow: hidden; }
+.notif.show { opacity: 1; transform: none; pointer-events: auto; }
+.notif .nhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.notif .nhead b { font-size: 13px; display: block; }
+.notif .nhead span { font-size: 10.5px; color: var(--muted); }
+.notif .x { width: 32px; height: 32px; flex: none; border: 0; background: transparent; color: var(--muted); border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.notif .x:hover { background: var(--bg); color: var(--fg); }
+.notif .nitem { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.notif .nitem:first-of-type { border-top: 0; }
+.notif .nitem .ic { width: 30px; height: 30px; flex: none; border-radius: 999px; background: var(--accent-soft); color: var(--brand); display: inline-flex; align-items: center; justify-content: center; }
+.notif .nitem .t { font-weight: 600; }
+.notif .nitem .d { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.notif .nempty { padding: 26px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+/* ---------- Mobile drawer ---------- */
+.drawer { position: fixed; inset: 0; z-index: 60; display: none; }
+.drawer.open { display: block; }
+.drawer .dbd { position: absolute; inset: 0; background: rgba(43,29,20,.55); }
+.drawer .dpanel { position: absolute; top: 0; right: 0; height: 100%; width: min(300px, 84vw); background: var(--surface); border-left: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.drawer .dpanel .dhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.drawer .dpanel a { padding: 12px 10px; border-radius: 8px; font-weight: 600; font-size: 14.5px; }
+.drawer .dpanel a:hover { background: var(--bg); }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px); background: var(--fg); color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; z-index: 70; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; box-shadow: 0 12px 30px rgba(43,29,20,.3); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Footer ---------- */
+footer { background: var(--brand); color: #efe3cf; margin-top: 8px; }
+footer .wrap { padding-top: 30px; padding-bottom: 30px; display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: center; font-size: 12.5px; }
+footer b { font-family: var(--font-serif); letter-spacing: .08em; color: #fff; }
+footer .fnav { display: flex; gap: 18px; flex-wrap: wrap; }
+footer a:hover { color: #fff; text-decoration: underline; }
+
+/* ---------- Banner preview ---------- */
+.preview-banner { background: var(--accent-soft); border-bottom: 1px solid var(--line-strong); color: var(--brand-dark); font-size: 12px; text-align: center; padding: 7px 14px; font-weight: 600; }
+.preview-banner code { background: rgba(107,66,38,.12); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="preview-banner">PREVIEW STATIS — file <code>preview-statis.html</code>, CSS inline, tanpa server Next.js. Data & tombol hanya simulasi.</div>
+
+<!-- ================= TOP BAR ================= -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="topbar-left">
+      <span>Ubud · Gianyar · Bali</span>
+      <span>pondokspaubud@gmail.com</span>
+    </div>
+    <div class="topbar-right">
+      <span style="display:inline-flex;align-items:center;gap:7px"><i class="dot"></i> Buka setiap hari 06.00–23.00 WITA</span>
+      <span class="lang">
+        <button class="active" type="button" aria-pressed="true">ID</button>
+        <button type="button" aria-pressed="false">EN</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-logo" href="#" aria-label="Bali Pondok Spa">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="#f3e6cb" stroke="#6b4226"/>
+        <circle cx="24" cy="19" r="7" fill="#c8963e"/>
+        <path d="M6 33c5-6 10-9 18-9s13 3 18 9" stroke="#6b4226" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M6 39c5-5 10-7.5 18-7.5S37 34 42 39" stroke="#a0522d" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="word"><b>BALI PONDOK SPA</b><span>BODY TREATMENT UBUD</span></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a href="#">Beranda</a>
+      <a href="#">Layanan</a>
+      <a href="#">Lacak Reservasi</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="bellBtn" type="button" aria-label="Notifikasi, 2 belum dibaca" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="badge-dot">2</span>
+      </button>
+      <a class="btn btn-secondary" href="#" style="display:none" id="loginDesk">Masuk</a>
+      <a class="btn btn-primary" href="#form">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Buat Reservasi
+      </a>
+      <button class="icon-btn menu-toggle" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="wrap" id="form">
+  <section class="hero" id="heroView">
+    <p class="eyebrow">Reservasi online</p>
+    <h1>Pilih waktu Anda</h1>
+    <p>Isi data di bawah ini. Reservasi akan masuk sebagai <strong>Menunggu Konfirmasi</strong>; admin memeriksa ketersediaan terapis dan bed sebelum mengonfirmasi.</p>
+
+    <ol class="steps" aria-label="Langkah reservasi" id="steps">
+      <li class="active" data-step="1"><span class="num">1</span><span class="step-label">Treatment &amp; Jadwal</span></li>
+      <li class="connector" aria-hidden="true"></li>
+      <li data-step="2"><span class="num">2</span><span class="step-label">Ringkasan &amp; Konfirmasi</span></li>
+    </ol>
+  </section>
+
+  <!-- ---------- VIEW: form (step 1 & 2) ---------- -->
+  <div class="layout" id="formView">
+    <div>
+      <!-- ======== STEP 1 ======== -->
+      <section id="step1">
+        <div class="section-head">
+          <div>
+            <h2>Pilih treatment &amp; jadwal</h2>
+            <p class="sub">Pilih layanan dan jadwal reservasi Anda dalam satu langkah.</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter kategori">
+            <button class="active" type="button">Semua</button>
+            <button type="button">Treatment</button>
+            <button type="button">Paket</button>
+          </div>
+        </div>
+
+        <div class="treatments" id="treatments" role="radiogroup" aria-label="Daftar treatment">
+          <!-- diisi JS -->
+        </div>
+
+        <div class="block">
+          <h3>Tanggal &amp; waktu</h3>
+          <p class="sub">Slot sudah disaring berdasarkan jam kerja terapis dan ketersediaan bed.</p>
+
+          <div class="date-strip" id="dateStrip" role="radiogroup" aria-label="Pilih tanggal"><!-- diisi JS --></div>
+
+          <div class="slots-head">
+            <span class="label">Jam tersedia <i>*</i></span>
+            <span class="hint">WITA · slot 30 menit</span>
+          </div>
+          <div id="slotArea"><!-- diisi JS --></div>
+          <p class="slot-note">Slot yang tidak tampil sudah terisi, di luar jam kerja terapis, atau waktunya sudah lewat.</p>
+
+          <div class="field">
+            <label for="guests">Jumlah tamu</label>
+            <select class="select" id="guests">
+              <option value="1">1 orang</option><option value="2">2 orang</option>
+              <option value="3">3 orang</option><option value="4">4 orang</option>
+              <option value="5">5 orang</option>
+            </select>
+            <p class="hint">Maksimal 10 orang per permintaan.</p>
+          </div>
+
+          <div class="bed-panel" aria-label="Ketersediaan bed">
+            <div class="head">
+              <b>Ketersediaan bed</b>
+              <span class="count ok" id="bedCount">3 dari 3 bed tersedia</span>
+            </div>
+            <div class="beds" id="beds"><!-- diisi JS --></div>
+            <p class="note" id="bedNote">Status dihitung dari jadwal reservasi pada 08:00 WITA dan termasuk jeda 30 menit setelah layanan selesai. Bed yang sudah terpakai atau masih dalam jeda tidak dapat dipesan.</p>
+          </div>
+
+          <div class="field">
+            <label for="notes">Catatan tambahan (opsional)</label>
+            <textarea class="textarea" id="notes" maxlength="500" placeholder="Mis. preferensi tekanan, alergi minyak, atau kebutuhan khusus."></textarea>
+          </div>
+
+          <div class="form-actions" style="justify-content:flex-end">
+            <button class="btn btn-primary btn-lg" id="toStep2" type="button">
+              Lanjut ke Ringkasan
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== STEP 2 ======== -->
+      <section id="step2" hidden>
+        <h2>Ringkasan &amp; konfirmasi</h2>
+        <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:2px">Periksa kembali detail pesanan dan informasi pelanggan sebelum mengirim permintaan.</p>
+
+        <div class="detail-card">
+          <p class="cap">Detail pesanan</p>
+          <div class="drow"><span class="k">Treatment</span><span class="v" id="dService">—<small id="dServiceDesc"></small></span></div>
+          <div class="drow"><span class="k">Tanggal</span><span class="v" id="dDate">—</span></div>
+          <div class="drow"><span class="k">Jam</span><span class="v" id="dTime">—</span></div>
+          <div class="drow"><span class="k">Durasi</span><span class="v" id="dDuration">—</span></div>
+          <div class="drow"><span class="k">Tamu</span><span class="v" id="dGuests">—</span></div>
+          <div class="drow"><span class="k">Bed tersedia</span><span class="v" id="dBeds">—</span></div>
+          <div class="drow"><span class="k">Catatan</span><span class="v" id="dNotes">—</span></div>
+          <div class="total-bar">
+            <div>
+              <p class="lbl">Estimasi total</p>
+              <p class="sub" id="dTotalSub">—</p>
+            </div>
+            <p class="amt" id="dTotal">Rp0</p>
+          </div>
+        </div>
+
+        <p class="form-cap">Informasi pelanggan</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cname">Nama lengkap <span class="req">*</span></label>
+            <input class="input" id="cname" value="Pemilik Bali Pondok Spa" readonly />
+            <p class="hint">Mengikuti nama akun member. Ubah melalui halaman akun.</p>
+          </div>
+          <div class="field">
+            <label for="cphone">No. telepon / WhatsApp <span class="req">*</span></label>
+            <input class="input" id="cphone" inputmode="tel" placeholder="08xx / +62…" value="0812 3456 7890" />
+            <p class="hint">Dipakai untuk melacak dan mengonfirmasi reservasi.</p>
+          </div>
+          <div class="field">
+            <label for="cemail">Email (opsional)</label>
+            <input class="input" id="cemail" type="email" placeholder="nama@email.com" />
+          </div>
+          <div class="field">
+            <label for="cnation">Nationality <span class="req">*</span></label>
+            <select class="select" id="cnation">
+              <option value="">Pilih negara</option>
+              <option selected>Indonesia</option><option>Australia</option>
+              <option>Singapore</option><option>Japan</option><option>Germany</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="trust">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#7a6a5c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          Nama dan nationality dapat diperbarui di <a href="#" style="color:var(--brand);font-weight:700;text-decoration:underline">halaman akun</a>.
+        </p>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="toStep1" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            Kembali
+          </button>
+          <button class="btn btn-primary btn-lg" id="submitBtn" type="button">Kirim Permintaan Reservasi</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======== ASIDE RINGKASAN ======== -->
+    <aside class="aside">
+      <div class="aside-card">
+        <div class="head bali-pattern">
+          <p class="cap">Ringkasan</p>
+          <h3 id="aService">Balinese Massage, Facial, Scrub</h3>
+        </div>
+        <div class="aside-rows">
+          <div class="r"><span class="k">Tanggal</span><span class="v" id="aDate">Senin, 7 Desember 2026</span></div>
+          <div class="r"><span class="k">Jam</span><span class="v" id="aTime">Belum dipilih</span></div>
+          <div class="r"><span class="k">Bed tersedia</span><span class="v" id="aBeds">Pilih jam</span></div>
+          <div class="r"><span class="k">Tamu</span><span class="v" id="aGuests">1 orang</span></div>
+          <div class="r"><span class="k">Durasi</span><span class="v" id="aDuration">2 jam</span></div>
+          <div class="r" style="font-size:11.5px;color:var(--muted)"><span id="aPriceLine">Rp400.000 × 1</span><span class="tabular" id="aPriceTotal">Rp400.000</span></div>
+        </div>
+        <div class="aside-total">
+          <div class="r"><span class="lbl">Estimasi total</span><span class="amt" id="aTotal">Rp400.000</span></div>
+          <p class="fine">Dibayar di lokasi. Tidak ada pembayaran online.</p>
+        </div>
+        <div class="aside-trust">
+          <p class="trust" style="margin-top:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#4f7942" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            Status awal Unconfirm. Admin menetapkan terapis dan bed.
+          </p>
+          <p class="trust" style="margin-top:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c8963e" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+            Pelanggan tidak memilih terapis; ketersediaan diperiksa admin.
+          </p>
+          <p class="trust" style="margin-top:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6b4226" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Jam operasional 06:00–23:00 WITA.
+          </p>
+        </div>
+      </div>
+      <p class="policy">Kebijakan pembatalan (X jam) belum ditetapkan pemilik spa. Hubungi admin untuk perubahan jadwal.</p>
+    </aside>
+  </div>
+
+  <!-- ---------- VIEW: sukses ---------- -->
+  <div id="successView" hidden style="padding: 24px 0 72px">
+    <div class="success-card">
+      <div class="top">
+        <div class="check">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <h2>Permintaan terkirim</h2>
+        <p>Permintaan berhasil dikirim dan sedang menunggu konfirmasi Admin. Admin akan memeriksa ketersediaan terapis dan bed, lalu mengonfirmasi jadwal. Simpan kode reservasi di bawah untuk melacak status.</p>
+        <div class="code-box">
+          <p class="cap">Kode reservasi</p>
+          <p class="code tabular">BPS-261207-A7K2</p>
+        </div>
+      </div>
+      <div class="body">
+        <div class="r"><span class="k">Status</span><span class="status-pill">● Unconfirm</span></div>
+        <div class="r"><span class="k">Treatment</span><span id="sService">—</span></div>
+        <div class="r"><span class="k">Jadwal</span><span id="sSchedule" style="text-align:right">—</span></div>
+        <div class="r"><span class="k">Atas nama</span><span id="sName" style="text-align:right">—</span></div>
+        <div class="r"><span class="k">Estimasi pembayaran</span><span id="sTotal" style="text-align:right">—</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="againBtn" type="button">Buat reservasi lain</button>
+        <a class="btn btn-primary" href="#">Lacak reservasi</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <span><b>BALI PONDOK SPA</b> — Body Treatment Ubud</span>
+    <nav class="fnav">
+      <a href="#">Beranda</a><a href="#">Layanan</a><a href="#">Lacak Reservasi</a><a href="#">Masuk</a>
+    </nav>
+    <span>pondokspaubud@gmail.com · 06.00–23.00 WITA</span>
+  </div>
+</footer>
+
+<!-- ================= OVERLAY DEMO (tombol X) ================= -->
+<div class="backdrop" id="backdrop"></div>
+
+<div class="notif" id="notif" role="dialog" aria-label="Notifikasi" aria-modal="false">
+  <div class="nhead">
+    <div><b>Notifikasi</b><span>Perubahan pada reservasi Anda</span></div>
+    <button class="x" id="notifX" type="button" aria-label="Tutup notifikasi">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="nitem">
+    <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+    <div><p class="t">Reservasi dikonfirmasi</p><p class="d">BPS-261130-GCBL · Balinese Massage · 2 Des, 08:30 WITA</p></div>
+  </div>
+  <div class="nitem">
+    <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+    <div><p class="t">Pengingat jadwal</p><p class="d">Reservasi Anda besok pukul 15:00 WITA.</p></div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="dbd" data-close-drawer></div>
+  <div class="dpanel" role="dialog" aria-label="Menu">
+    <div class="dhead">
+      <b style="font-family:var(--font-serif);color:var(--brand)">Menu</b>
+      <button class="icon-btn" id="drawerX" type="button" aria-label="Tutup menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <a href="#">Beranda</a><a href="#">Layanan</a><a href="#">Lacak Reservasi</a><a href="#">Masuk</a>
+    <a class="btn btn-primary" href="#form" style="margin-top:10px" data-close-drawer>Buat Reservasi</a>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Data simulasi (mirip data demo aplikasi)
+   ============================================================ */
+const SERVICES = [
+  { id: "s1", name: "Balinese Massage, Facial, Scrub", cat: "PACKAGE", price: 400000, min: 120, therapists: 1,
+    desc: "Paket lengkap pijat Bali, perawatan wajah, dan lulur tubuh." },
+  { id: "s2", name: "Balinese Massage, Facial, Ear Candle", cat: "PACKAGE", price: 400000, min: 120, therapists: 1,
+    desc: "Paket pijat Bali, perawatan wajah, dan terapi lilin telinga." },
+  { id: "s3", name: "Balinese Massage, Facial, Scalp", cat: "PACKAGE", price: 400000, min: 120, therapists: 1,
+    desc: "Paket pijat Bali, perawatan wajah, dan pijat kulit kepala." },
+  { id: "s4", name: "Scrub", cat: "SERVICE", price: 100000, min: 30, therapists: 1,
+    desc: "Lulur tubuh untuk mengangkat sel kulit mati dan menghaluskan kulit." },
+  { id: "s5", name: "Foot Massage", cat: "SERVICE", price: 100000, min: 30, therapists: 1,
+    desc: "Refleksi kaki untuk meredakan lelah setelah perjalanan atau aktivitas panjang." },
+  { id: "s6", name: "Facial", cat: "SERVICE", price: 100000, min: 30, therapists: 1,
+    desc: "Perawatan wajah untuk membersihkan, menyegarkan, dan menutrisi kulit." },
+  { id: "s7", name: "Ear Candle", cat: "SERVICE", price: 100000, min: 30, therapists: 1,
+    desc: "Terapi lilin telinga untuk sensasi hangat dan relaksasi." },
+];
+
+const DATES = [
+  { iso: "2026-12-07", wd: "Sen", day: 7, mo: "12/26", full: "Senin, 7 Desember 2026" },
+  { iso: "2026-12-08", wd: "Sel", day: 8, mo: "12/26", full: "Selasa, 8 Desember 2026" },
+  { iso: "2026-12-09", wd: "Rab", day: 9, mo: "12/26", full: "Rabu, 9 Desember 2026" },
+  { iso: "2026-12-10", wd: "Kam", day: 10, mo: "12/26", full: "Kamis, 10 Desember 2026" },
+  { iso: "2026-12-11", wd: "Jum", day: 11, mo: "12/26", full: "Jumat, 11 Desember 2026" },
+  { iso: "2026-12-12", wd: "Sab", day: 12, mo: "12/26", full: "Sabtu, 12 Desember 2026" },
+  { iso: "2026-12-13", wd: "Min", day: 13, mo: "12/26", full: "Minggu, 13 Desember 2026" },
+  { iso: "2026-12-14", wd: "Sen", day: 14, mo: "12/26", full: "Senin, 14 Desember 2026" },
+  { iso: "2026-12-15", wd: "Sel", day: 15, mo: "12/26", full: "Selasa, 15 Desember 2026" },
+  { iso: "2026-12-16", wd: "Rab", day: 16, mo: "12/26", full: "Rabu, 16 Desember 2026" },
+];
+
+/* Slot per pagi/siang/sore — sebagian terisi (dimatikan) */
+const SLOTS = [
+  { group: "Pagi", items: [
+    { m: 360, ok: false }, { m: 390, ok: false }, { m: 420, ok: true }, { m: 450, ok: true },
+    { m: 480, ok: true }, { m: 510, ok: true }, { m: 540, ok: true }, { m: 570, ok: true }, { m: 600, ok: true }, { m: 630, ok: true },
+  ]},
+  { group: "Siang", items: [
+    { m: 720, ok: true }, { m: 750, ok: true }, { m: 780, ok: true }, { m: 810, ok: false },
+    { m: 840, ok: true }, { m: 870, ok: true }, { m: 900, ok: true }, { m: 930, ok: true }, { m: 960, ok: true },
+  ]},
+  { group: "Sore / malam", items: [
+    { m: 1020, ok: true }, { m: 1050, ok: true }, { m: 1080, ok: true }, { m: 1110, ok: true },
+    { m: 1140, ok: true }, { m: 1170, ok: false }, { m: 1200, ok: true }, { m: 1230, ok: true },
+  ]},
+];
+
+const BEDS = [
+  { id: "b1", name: "Bed 1", area: "Garden" },
+  { id: "b2", name: "Bed 2", area: "Garden" },
+  { id: "b3", name: "Bed 3", area: "Private" },
+];
+
+const state = { serviceId: "s1", dateIdx: 0, start: 480, guests: 1, step: 1 };
+
+/* ---------- util ---------- */
+const $ = (s) => document.querySelector(s);
+const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const durLabel = (min) => min < 60 ? min + " mnt" : min % 60 === 0 ? (min / 60) + " jam" : Math.floor(min / 60) + " jam " + (min % 60) + " mnt";
+const svc = () => SERVICES.find((s) => s.id === state.serviceId);
+let toastTimer;
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+/* ---------- render treatments ---------- */
+function renderTreatments() {
+  $("#treatments").innerHTML = SERVICES.map((s) => `
+    <button class="treatment ${s.id === state.serviceId ? "selected" : ""}" role="radio"
+            aria-checked="${s.id === state.serviceId}" data-id="${s.id}" type="button">
+      <span class="radio" aria-hidden="true"></span>
+      <span class="body">
+        <span class="name">${s.name}
+          ${s.cat === "PACKAGE" ? '<span class="tag">Paket</span>' : ""}
+          ${s.therapists > 1 ? `<span class="tag muted">${s.therapists} terapis</span>` : ""}
+        </span>
+        <span class="desc">${s.desc}</span>
+        <span class="meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>${durLabel(s.min)}</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M19 21a7 7 0 0 0-3-5.7"/></svg>${s.therapists} terapis</span>
+        </span>
+      </span>
+      <span class="price"><b>${rupiah(s.price)}</b><span>per orang</span></span>
+    </button>`).join("");
+
+  document.querySelectorAll(".treatment").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.serviceId = btn.dataset.id;
+      renderTreatments(); syncAside(); renderBeds();
+    });
+  });
+}
+
+/* ---------- render dates ---------- */
+function renderDates() {
+  $("#dateStrip").innerHTML = DATES.map((d, i) => `
+    <button class="date-chip ${i === state.dateIdx ? "active" : ""}" role="radio"
+            aria-checked="${i === state.dateIdx}" data-idx="${i}" type="button">
+      <span class="wd">${d.wd}</span><span class="day">${d.day}</span><span class="mo">${d.mo}</span>
+    </button>`).join("");
+  document.querySelectorAll(".date-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.dateIdx = Number(btn.dataset.idx); renderDates(); syncAside(); renderBeds();
+    });
+  });
+}
+
+/* ---------- render slots ---------- */
+function renderSlots() {
+  $("#slotArea").innerHTML = SLOTS.map((g) => `
+    <p class="slot-group-label">${g.group}</p>
+    <div class="slots">
+      ${g.items.map((s) => `
+        <button class="slot ${state.start === s.m ? "active" : ""}" type="button"
+                ${s.ok ? "" : "disabled"} data-m="${s.m}"
+                aria-pressed="${state.start === s.m}">${hhmm(s.m)}</button>`).join("")}
+    </div>`).join("");
+  document.querySelectorAll(".slot:not(:disabled)").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.start = Number(btn.dataset.m); renderSlots(); syncAside(); renderBeds();
+    });
+  });
+}
+
+/* ---------- render beds (jeda 30 menit disimulasikan) ---------- */
+function renderBeds() {
+  /* Simulasi: slot 09:00–11:00 pada tanggal terpilih membuat Bed 2 sibuk (layanan 120 mnt + jeda 30 mnt) */
+  const busy = state.start >= 540 && state.start <= 660 ? ["b2"] : [];
+  const free = BEDS.filter((b) => !busy.includes(b.id));
+  $("#beds").innerHTML = BEDS.map((b) => {
+    const ok = !busy.includes(b.id);
+    return `<div class="bed ${ok ? "free" : ""}">
+      <span><span class="bn">${b.name}</span><span class="area">${b.area}</span></span>
+      <span class="st">${ok ? "Available" : "Unavailable"}</span>
+    </div>`;
+  }).join("");
+  const cnt = $("#bedCount");
+  cnt.textContent = `${free.length} dari ${BEDS.length} bed tersedia`;
+  cnt.classList.toggle("ok", free.length > 0);
+  $("#bedNote").textContent = state.start === null
+    ? "Pilih jam terlebih dahulu."
+    : `Status dihitung dari jadwal reservasi pada ${hhmm(state.start)} WITA dan termasuk jeda 30 menit setelah layanan selesai. Bed yang sudah terpakai atau masih dalam jeda tidak dapat dipesan.`;
+}
+
+/* ---------- sinkronkan ringkasan + detail ---------- */
+function syncAside() {
+  const s = svc(), d = DATES[state.dateIdx], total = s.price * state.guests;
+  const end = state.start + s.min;
+  const freeCount = BEDS.filter((b) => !(state.start >= 540 && state.start <= 660 && b.id === "b2")).length;
+
+  $("#aService").textContent = s.name;
+  $("#aDate").textContent = d.full;
+  $("#aTime").textContent = state.start === null ? "Belum dipilih" : `${hhmm(state.start)}–${hhmm(end)}`;
+  $("#aBeds").textContent = state.start === null ? "Pilih jam" : `${freeCount} dari ${BEDS.length}`;
+  $("#aGuests").textContent = state.guests + " orang";
+  $("#aDuration").textContent = durLabel(s.min);
+  $("#aPriceLine").textContent = `${rupiah(s.price)} × ${state.guests}`;
+  $("#aPriceTotal").textContent = rupiah(total);
+  $("#aTotal").textContent = rupiah(total);
+
+  /* detail tahap 2 */
+  $("#dService").firstChild.textContent = s.name;
+  $("#dServiceDesc").textContent = s.desc;
+  $("#dDate").textContent = d.full;
+  $("#dTime").textContent = `${hhmm(state.start)}–${hhmm(end)} WITA`;
+  $("#dDuration").textContent = durLabel(s.min);
+  $("#dGuests").textContent = state.guests + " orang";
+  $("#dBeds").textContent = `${freeCount} dari ${BEDS.length} bed`;
+  $("#dNotes").textContent = $("#notes").value.trim() || "—";
+  $("#dTotal").textContent = rupiah(total);
+  $("#dTotalSub").textContent = `${rupiah(s.price)} × ${state.guests} orang · Dibayar di lokasi`;
+}
+
+/* ---------- navigasi tahap ---------- */
+function gotoStep(n) {
+  state.step = n;
+  $("#step1").hidden = n !== 1;
+  $("#step2").hidden = n !== 2;
+  document.querySelectorAll("#steps li[data-step]").forEach((li) => {
+    const s = Number(li.dataset.step);
+    li.classList.toggle("active", s === n);
+    li.classList.toggle("done", s < n);
+    li.querySelector(".num").innerHTML = s < n
+      ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>'
+      : s;
+  });
+  syncAside();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("#toStep2").addEventListener("click", () => {
+  if (state.start === null) { toast("Pilih jam reservasi."); return; }
+  gotoStep(2);
+});
+$("#toStep1").addEventListener("click", () => gotoStep(1));
+$("#guests").addEventListener("change", (e) => { state.guests = Number(e.target.value); syncAside(); });
+$("#notes").addEventListener("change", syncAside);
+
+/* ---------- submit (simulasi) ---------- */
+$("#submitBtn").addEventListener("click", () => {
+  const s = svc(), d = DATES[state.dateIdx], total = s.price * state.guests;
+  $("#sService").textContent = `${s.name} · ${s.min} menit · ${state.guests} tamu`;
+  $("#sSchedule").innerHTML = `${d.full}<br>${hhmm(state.start)}–${hhmm(state.start + s.min)} WITA`;
+  $("#sName").innerHTML = `${$("#cname").value}<br>${$("#cphone").value}`;
+  $("#sTotal").textContent = rupiah(total);
+  $("#formView").hidden = true;
+  $("#heroView").hidden = true;
+  $("#successView").hidden = false;
+  toast("Permintaan berhasil dikirim dan menunggu konfirmasi Admin.");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("#againBtn").addEventListener("click", () => {
+  $("#successView").hidden = true;
+  $("#formView").hidden = false;
+  $("#heroView").hidden = false;
+  gotoStep(1);
+});
+
+/* ---------- DEMO TOMBOL X: notifikasi ---------- */
+function openNotif(v) {
+  $("#notif").classList.toggle("show", v);
+  $("#backdrop").classList.toggle("show", v);
+  $("#bellBtn").setAttribute("aria-expanded", String(v));
+}
+$("#bellBtn").addEventListener("click", () => openNotif(!$("#notif").classList.contains("show")));
+$("#notifX").addEventListener("click", () => openNotif(false));   /* X: tutup seketika */
+$("#backdrop").addEventListener("click", () => openNotif(false));
+
+/* ---------- DEMO TOMBOL X: drawer mobile ---------- */
+function openDrawer(v) {
+  $("#drawer").classList.toggle("open", v);
+  $("#drawer").setAttribute("aria-hidden", String(!v));
+  $("#menuBtn").setAttribute("aria-expanded", String(v));
+  $("#menuBtn").setAttribute("aria-label", v ? "Tutup menu" : "Buka menu");
+  document.body.style.overflow = v ? "hidden" : "";
+}
+$("#menuBtn").addEventListener("click", () => openDrawer(!$("#drawer").classList.contains("open")));
+$("#drawerX").addEventListener("click", () => openDrawer(false));  /* X: tutup seketika */
+document.querySelectorAll("[data-close-drawer]").forEach((el) => el.addEventListener("click", () => openDrawer(false)));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { openNotif(false); openDrawer(false); }
+});
+
+/* ---------- filter kategori (visual) ---------- */
+document.querySelectorAll(".filters button").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".filters button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    const cat = b.textContent.trim();
+    document.querySelectorAll(".treatment").forEach((t) => {
+      const s = SERVICES.find((x) => x.id === t.dataset.id);
+      t.hidden = !(cat === "Semua" || (cat === "Paket" && s.cat === "PACKAGE") || (cat === "Treatment" && s.cat === "SERVICE"));
+    });
+  });
+});
+
+/* ---------- init ---------- */
+renderTreatments(); renderDates(); renderSlots(); renderBeds(); syncAside();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+**/node_modules/
+.pnp
+.pnp.js
+.yarn/
+**/.yarn/
+
+# Build output
+.next/
+**/.next/
+out/
+**/out/
+dist/
+**/dist/
+build/
+**/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secrets (never commit)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+.envrc
+
+# Local runtime, database & tunnels
+.runtime/
+pgdata/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+cloudflared.exe
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test / QA artifacts
+coverage/
+**/coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+*.trace.zip
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp

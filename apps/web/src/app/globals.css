@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #6b4226;
+  --color-brand-dark: #543723;
+  --color-brand-2: #a0522d;
+  --color-accent: #c8963e;
+  --color-accent-soft: #f3e6cb;
+  --color-success: #4f7942;
+  --color-success-soft: #e8f0e4;
+  --color-warning: #d9a441;
+  --color-warning-soft: #fbefd3;
+  --color-danger: #9b2c2c;
+  --color-danger-soft: #f7e2e0;
+  --color-bg: #faf6ef;
+  --color-surface: #ffffff;
+  --color-fg: #2b1d14;
+  --color-muted: #7a6a5c;
+  --color-line: #e5d9c5;
+  --color-line-strong: #d3c2a6;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --radius-card: 0.5rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .hairline {
+    border-color: var(--color-line);
+  }
+
+  .bali-pattern {
+    background-image:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-accent) 28%, transparent) 1px, transparent 0);
+    background-size: 14px 14px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-line) 45%, white) 25%,
+      color-mix(in srgb, var(--color-line) 70%, white) 37%,
+      color-mix(in srgb, var(--color-line) 45%, white) 63%
+    );
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+}
+
+/* Animasi overlay/modal (dipakai ui/dialog.tsx). Keyframes ini wajib ada:
+   tanpa fadeOut, event animationend tidak pernah terjadi sehingga overlay
+   Radix tidak pernah di-unmount dan menyisakan lapisan gelap di halaman. */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

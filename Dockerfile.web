@@ -1,0 +1,38 @@
+# Web Bali Pondok Spa (Next.js)
+# API_URL harus tersedia saat BUILD karena rewrites /api disimpan di build.
+FROM node:22-alpine AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY apps/web/package.json apps/web/package.json
+COPY apps/api/package.json apps/api/package.json
+
+RUN npm ci --workspace apps/web --include-workspace-root
+
+COPY apps/web apps/web
+
+ARG API_URL=http://127.0.0.1:4000
+ENV API_URL=$API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN npm --workspace apps/web run build
+
+FROM node:22-alpine AS run
+
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/apps/web ./apps/web
+COPY --from=build /app/apps/api/package.json ./apps/api/package.json
+
+ARG API_URL=http://127.0.0.1:4000
+ENV API_URL=$API_URL
+
+WORKDIR /app/apps/web
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]

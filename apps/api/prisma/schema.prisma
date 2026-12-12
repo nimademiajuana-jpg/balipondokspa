@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------
+// Users & profiles
+// Roles: ADMIN | CUSTOMER (no therapist account by design)
+// ---------------------------------------------------------------
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String   @default("CUSTOMER") // ADMIN | CUSTOMER
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile        CustomerProfile?
+  reservations   Reservation[]     @relation("CustomerReservations")
+  recordedPayments Payment[]       @relation("RecordedPayments")
+
+  @@index([role])
+}
+
+model CustomerProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  nationality String?
+  address     String? // legacy, retained for data preservation; not exposed in UI/API
+  dateOfBirth String? // YYYY-MM-DD (optional demographic data)
+  gender      String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------
+// Master data
+// ---------------------------------------------------------------
+model Service {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  description        String   @default("")
+  descriptionEn      String   @default("")
+  price              Int // Rupiah, per person
+  durationMinutes    Int
+  requiredTherapists Int      @default(1)
+  category           String   @default("SERVICE") // SERVICE | PACKAGE
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  reservations Reservation[]
+
+  @@index([isActive, category])
+}
+
+model Therapist {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  notes     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schedules   TherapistSchedule[]
+  timeOffs    TherapistTimeOff[]
+  assignments ReservationTherapist[]
+}
+
+model TherapistSchedule {
+  id          String @id @default(cuid())
+  therapistId String
+  dayOfWeek   Int // 0 = Sunday ... 6 = Saturday (Asia/Makassar)
+  startMinute Int // minutes from midnight
+  endMinute   Int
+
+  therapist Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+
+  @@unique([therapistId, dayOfWeek, startMinute])
+  @@index([therapistId, dayOfWeek])
+}
+
+model TherapistTimeOff {
+  id          String  @id @default(cuid())
+  therapistId String
+  date        String // YYYY-MM-DD
+  startMinute Int?
+  endMinute   Int?
+  reason      String?
+
+  therapist Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+
+  @@index([therapistId, date])
+}
+
+model Bed {
+  id        String   @id @default(cuid())
+  name      String
+  area      String   @default("")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reservations Reservation[]
+}
+
+// ---------------------------------------------------------------
+// Reservations
+// booking status: PENDING | CONFIRMED | RESCHEDULED | REJECTED | CANCELLED | COMPLETED
+// payment status: UNPAID | PAID
+// ---------------------------------------------------------------
+model Reservation {
+  id                 String   @id @default(cuid())
+  code               String   @unique
+  customerId         String?
+  guestName          String
+  guestPhone         String
+  guestEmail         String?
+  nationality        String?
+  serviceId          String
+  date               String // YYYY-MM-DD
+  startMinute        Int
+  endMinute          Int // start + service duration (no buffer)
+  guests             Int      @default(1)
+  notes              String?
+  status             String   @default("PENDING")
+  paymentStatus      String   @default("UNPAID")
+  totalAmount        Int
+  requiredTherapists Int      @default(1)
+  bedId              String?
+  rejectionReason    String?
+  cancelReason       String?
+  confirmedAt        DateTime?
+  rejectedAt         DateTime?
+  cancelledAt        DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  customer    User?                  @relation("CustomerReservations", fields: [customerId], references: [id], onDelete: SetNull)
+  service     Service                @relation(fields: [serviceId], references: [id])
+  bed         Bed?                   @relation(fields: [bedId], references: [id], onDelete: SetNull)
+  therapists  ReservationTherapist[]
+  payment     Payment?
+  events      ReservationEvent[]
+  emailLogs   EmailLog[]
+
+  @@index([date, status])
+  @@index([guestPhone])
+  @@index([customerId, date])
+}
+
+model ReservationTherapist {
+  id            String @id @default(cuid())
+  reservationId String
+  therapistId   String
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  therapist   Therapist   @relation(fields: [therapistId], references: [id], onDelete: Restrict)
+
+  @@unique([reservationId, therapistId])
+  @@index([therapistId])
+}
+
+model ReservationEvent {
+  id            String   @id @default(cuid())
+  reservationId String
+  type          String // CREATED | CONFIRMED | REJECTED | RESCHEDULED | CANCELLED | SERVICE_STATUS | PAYMENT
+  note          String?
+  actorRole     String   @default("SYSTEM")
+  createdAt     DateTime @default(now())
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@index([reservationId, createdAt])
+}
+
+model Payment {
+  id               String   @id @default(cuid())
+  reservationId    String   @unique
+  amount           Int
+  method           String // CASH | DEBIT | CREDIT
+  paidAt           DateTime
+  recordedByUserId String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  recordedByUser User        @relation("RecordedPayments", fields: [recordedByUserId], references: [id])
+}
+
+// ---------------------------------------------------------------
+// Transactional email log. One row per email type/reservation.
+// Status: SENT | FAILED | NOT_CONFIGURED | NO_EMAIL
+// ---------------------------------------------------------------
+model EmailLog {
+  id            String   @id @default(cuid())
+  reservationId String
+  type          String // BOOKING_CONFIRMATION
+  recipient     String?
+  status        String
+  providerId    String?
+  error         String?
+  sentAt        DateTime?
+  dedupeKey     String   @unique
+  createdAt     DateTime @default(now())
+
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@index([reservationId, type])
+}
+
+// ---------------------------------------------------------------
+// Customer CRM notes (available for members and guest bookings)
+// Keyed by normalized phone so guest visits stay in one timeline.
+// ---------------------------------------------------------------
+model CustomerNote {
+  id         String   @id @default(cuid())
+  phone      String
+  body       String
+  authorName String
+  createdAt  DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+// ---------------------------------------------------------------
+// In-app notifications. No external WhatsApp/SMS/email integration.
+// recipientRole: ADMIN | CUSTOMER
+// ---------------------------------------------------------------
+model Notification {
+  id              String   @id @default(cuid())
+  recipientRole   String
+  userId          String?
+  reservationId   String?
+  reservationCode String?
+  type            String // NEW_RESERVATION | CONFIRMED | RESCHEDULED | REJECTED | CANCELLED | PAYMENT | REMINDER
+  title           String
+  message         String
+  isRead          Boolean  @default(false)
+  dedupeKey       String?  @unique
+  createdAt       DateTime @default(now())
+
+  @@index([recipientRole, isRead, createdAt])
+  @@index([userId, isRead, createdAt])
+}
+
+// ---------------------------------------------------------------
+// Single-row operational settings
+// ---------------------------------------------------------------
+model Setting {
+  id                      Int      @id @default(1)
+  spaName                 String   @default("Bali Pondok Spa Ubud")
+  address                 String   @default("Ubud, Gianyar, Bali")
+  phone                   String   @default("")
+  email                   String   @default("")
+  mapsUrl                 String   @default("")
+  openMinute              Int      @default(360) // 06:00 WITA
+  closeMinute             Int      @default(1380) // 23:00 WITA
+  bufferMinutes           Int      @default(15)
+  cancellationCutoffHours Int? // null = TBD (DEC-004), do not invent a value
+  demoMode                Boolean  @default(true)
+  updatedAt               DateTime @updatedAt
+}

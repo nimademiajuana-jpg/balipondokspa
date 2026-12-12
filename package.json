@@ -1,0 +1,28 @@
+{
+  "name": "bali-pondok-spa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem Reservasi Online & Manajemen Operasional Bali Pondok Spa Ubud",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace apps/api run dev",
+    "dev:web": "npm --workspace apps/web run dev",
+    "build": "npm --workspace apps/web run build",
+    "start": "npm --workspace apps/web run start",
+    "db:generate": "npm --workspace apps/api run db:generate",
+    "db:push": "npm --workspace apps/api run db:push",
+    "db:seed": "npm --workspace apps/api run db:seed",
+    "db:seed:production": "npm --workspace apps/api run db:seed:production",
+    "db:studio": "npm --workspace apps/api run db:studio",
+    "db:start": "powershell -ExecutionPolicy Bypass -File scripts/db-start.ps1",
+    "db:stop": "powershell -ExecutionPolicy Bypass -File scripts/db-stop.ps1",
+    "db:status": "powershell -ExecutionPolicy Bypass -File scripts/db-status.ps1",
+    "setup": "npm install && npm run db:generate && npm run db:push && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

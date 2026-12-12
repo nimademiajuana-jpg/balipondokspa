@@ -1,0 +1,58 @@
+import Link from "next/link";
+import Image from "next/image";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { t } from "@/lib/i18n";
+
+export function SiteFooter({ settings }: { settings: { spaName: string; address: string; phone: string; email: string; mapsUrl: string; openMinute: number; closeMinute: number } }) {
+  const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}.${String(min % 60).padStart(2, "0")}`;
+  return (
+    <footer className="mt-auto border-t border-line bg-surface">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/brand/bali-pondok-spa.png"
+              alt="Bali Pondok Spa"
+              width={768}
+              height={153}
+              className="h-12 w-auto"
+            />
+          </div>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
+            {t("Sistem reservasi online dan manajemen operasional Bali Pondok Spa Ubud. Reservasi dikonfirmasi langsung oleh admin, dengan penentuan terapis dan bed sesuai ketersediaan.")}
+          </p>
+          <p className="mt-4 inline-flex rounded border border-line bg-bg px-2.5 py-1 text-[11px] font-medium text-muted">
+            {t("Data demo — bukan data operasional produksi")}
+          </p>
+        </div>
+
+        <div>
+          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Navigasi")}</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li><Link href="/beranda" className="text-fg hover:text-brand">{t("Beranda")}</Link></li>
+            <li><Link href="/layanan" className="text-fg hover:text-brand">{t("Layanan & Paket")}</Link></li>
+            <li><Link href="/reservasi" className="text-fg hover:text-brand">{t("Buat Reservasi")}</Link></li>
+            <li><Link href="/lacak" className="text-fg hover:text-brand">{t("Lacak Reservasi")}</Link></li>
+            <li><Link href="/akun" className="text-fg hover:text-brand">{t("Akun Saya")}</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-muted">Kunjungan</h2>
+          <ul className="mt-3 space-y-2.5 text-sm text-muted">
+            <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><span>{settings.address}{settings.mapsUrl ? <><br /><a href={settings.mapsUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">{t("Lihat peta")}</a></> : null}</span></li>
+            <li className="flex gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{t("Setiap hari {open}–{close} WITA", { open: hhmm(settings.openMinute), close: hhmm(settings.closeMinute) })}</li>
+            <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="hover:text-brand">{settings.phone || "—"}</a></li>
+            <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{settings.email || "—"}</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>© {new Date().getFullYear()} Bali Pondok Spa Ubud. {t("Sistem reservasi internal.")}</p>
+          <p>{t("Pembayaran dilakukan di lokasi · Kebijakan pembatalan: TBD")}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
