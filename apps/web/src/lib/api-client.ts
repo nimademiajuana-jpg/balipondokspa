@@ -1,4 +1,6 @@
 import { t } from "./i18n";
+import { isDemoMode } from "./demo-mode";
+import { DemoApiError, demoFetch } from "./demo-api";
 
 export type ApiErrorDetail = { field?: string; path?: string; message: string };
 
@@ -21,6 +23,15 @@ export class ApiClientError extends Error {
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (isDemoMode()) {
+    try {
+      return await demoFetch<T>(path, options);
+    } catch (error) {
+      if (error instanceof DemoApiError) throw new ApiClientError(error.message, error.status);
+      throw error;
+    }
+  }
+
   const response = await fetch(path, {
     credentials: "include",
     ...options,
@@ -55,6 +66,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
 export function errorMessage(error: unknown) {
   if (error instanceof ApiClientError) return t(error.message);
+  if (error instanceof TypeError && /fetch failed|failed to fetch|networkerror|load failed/i.test(error.message)) {
+    return t("Server reservasi tidak dapat dijangkau. Periksa koneksi Anda atau hubungi admin spa.");
+  }
   if (error instanceof Error) return t(error.message);
   return t("Terjadi kesalahan. Silakan coba lagi.");
 }

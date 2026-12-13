@@ -1,8 +1,47 @@
 import { cookies } from "next/headers";
 import type { AuthUser, Reservation, Service, Settings } from "./types";
 import type { Lang } from "./i18n";
+import { getApiBaseUrl } from "./api-config";
+import { isDemoMode } from "./demo-mode";
+import {
+  DEMO_SERVICES,
+  DEMO_SETTINGS,
+  DEMO_USERS,
+  buildDemoReservations,
+  demoPublicUser,
+} from "./demo-data";
 
-const API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
+const API_URL = getApiBaseUrl();
+
+const FALLBACK_SETTINGS: Settings = DEMO_SETTINGS;
+
+class ApiUnavailableError extends Error {
+  constructor(message: string, cause?: unknown) {
+    super(message, { cause });
+    this.name = "ApiUnavailableError";
+  }
+}
+
+// Keeps layouts from crashing when the API is unreachable. The value is
+// intentionally conservative in production: without API_URL every request
+// would hit localhost and fail with ECONNREFUSED.
+let apiReachable = isDemoMode() || API_URL !== null;
+let unavailableLogged = false;
+
+export function isApiReachable() {
+  return apiReachable;
+}
+
+function markUnavailable(error: unknown) {
+  apiReachable = false;
+  if (unavailableLogged) return;
+  unavailableLogged = true;
+  console.error(
+    `[web] API tidak dapat dijangkau${API_URL ? ` di ${API_URL}` : " (API_URL belum diatur)"}. ` +
+      "Halaman publik akan memakai data cadangan.",
+    error,
+  );
+}
 
 export async function getLang(): Promise<Lang> {
   const store = await cookies();
@@ -10,16 +49,46 @@ export async function getLang(): Promise<Lang> {
 }
 
 async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  if (isDemoMode()) {
+    const url = new URL(path, "http://demo.local");
+    if (url.pathname === "/api/reservations/track") {
+      const code = (url.searchParams.get("code") ?? "").trim().toUpperCase();
+      const phone = (url.searchParams.get("phone") ?? "").replace(/\D/g, "");
+      const reservation = buildDemoReservations().find(
+        (row) => row.code.toUpperCase() === code && row.guestPhone.replace(/\D/g, "") === phone,
+      );
+      if (!reservation) throw new ApiUnavailableError("Reservasi demo tidak ditemukan.");
+      return { reservation } as T;
+    }
+    throw new ApiUnavailableError("Server API tidak dipakai dalam mode demo.");
+  }
+
+  if (!API_URL) {
+    const error = new ApiUnavailableError("API_URL belum dikonfigurasi.");
+    markUnavailable(error);
+    throw error;
+  }
+
   const cookieStore = await cookies();
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      cookie: cookieStore.toString(),
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: {
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        cookie: cookieStore.toString(),
+        ...(init?.headers ?? {}),
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    markUnavailable(error);
+    throw new ApiUnavailableError(`Tidak dapat terhubung ke API pada ${path}`, error);
+  }
+
+  apiReachable = true;
+
   if (!response.ok) {
     throw new Error(`API ${response.status} pada ${path}`);
   }
@@ -27,6 +96,15 @@ async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export async function getMe(): Promise<AuthUser | null> {
+  if (isDemoMode()) {
+    const store = await cookies();
+    const raw = store.get("bps_demo_user")?.value;
+    if (!raw) return null;
+    const email = decodeURIComponent(raw);
+    const user = DEMO_USERS.find((row) => row.email.toLowerCase() === email.toLowerCase());
+    return user ? demoPublicUser(user) : null;
+  }
+
   try {
     const data = await serverFetch<{ user: AuthUser | null }>("/api/auth/me");
     return data.user;
@@ -36,18 +114,47 @@ export async function getMe(): Promise<AuthUser | null> {
 }
 
 export async function getServices(): Promise<Service[]> {
-  const data = await serverFetch<{ services: Service[] }>("/api/services");
-  return data.services;
+  if (isDemoMode()) return DEMO_SERVICES.map((service) => ({ ...service }));
+
+  try {
+    const data = await serverFetch<{ services: Service[] }>("/api/services");
+    return data.services;
+  } catch {
+    return [];
+  }
 }
 
 export async function getPublicSettings(): Promise<Settings> {
-  const data = await serverFetch<{ settings: Settings }>("/api/settings");
-  return data.settings;
+  if (isDemoMode()) return { ...DEMO_SETTINGS };
+
+  try {
+    const data = await serverFetch<{ settings: Settings }>("/api/settings");
+    return data.settings;
+  } catch {
+    return FALLBACK_SETTINGS;
+  }
 }
 
 export async function getMyReservations(): Promise<Reservation[]> {
-  const data = await serverFetch<{ reservations: Reservation[] }>("/api/my/reservations");
-  return data.reservations;
+  if (isDemoMode()) {
+    const store = await cookies();
+    const raw = store.get("bps_demo_user")?.value;
+    if (!raw) return [];
+    const email = decodeURIComponent(raw);
+    const user = DEMO_USERS.find((row) => row.email.toLowerCase() === email.toLowerCase());
+    if (!user) return [];
+    const phone = (user.phone ?? "").replace(/\D/g, "");
+    return buildDemoReservations().filter(
+      (row) => row.customerId === user.id || (!!phone && row.guestPhone.replace(/\D/g, "") === phone),
+    );
+  }
+
+  try {
+    const data = await serverFetch<{ reservations: Reservation[] }>("/api/my/reservations");
+    return data.reservations;
+  } catch {
+    return [];
+  }
 }
 
 export { serverFetch, API_URL };

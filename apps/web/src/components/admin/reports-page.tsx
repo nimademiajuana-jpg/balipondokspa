@@ -19,6 +19,7 @@ import { Badge, PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { AdminCard, StatCard, TableShell, Td, Th } from "@/components/admin/ui";
 import { DailyBarChart } from "@/components/admin/daily-chart";
 import { apiFetch, errorMessage } from "@/lib/api-client";
+import { isDemoMode } from "@/lib/demo-mode";
 import {
   formatDateID,
   formatDateTimeID,
@@ -223,6 +224,22 @@ export function ReportsPage() {
   async function exportPdf(scope: "filtered" | "all") {
     setExporting(scope);
     try {
+      if (isDemoMode()) {
+        const rows = data?.bookings ?? [];
+        const header = ["Kode", "Tanggal", "Tamu", "Layanan", "Total", "Dibayar", "Status"];
+        const body = rows.map((row) => [row.code, row.date, row.guestName, row.serviceName, row.totalAmount, row.paidAmount, row.status]);
+        const csv = [header, ...body].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = `laporan-demo-${today}.csv`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        toast.success("Laporan demo diunduh sebagai CSV.");
+        return;
+      }
+
       const params = buildParams(filters, scope);
       const response = await fetch(`/api/admin/reports/export.pdf?${params.toString()}`, {
         credentials: "include",

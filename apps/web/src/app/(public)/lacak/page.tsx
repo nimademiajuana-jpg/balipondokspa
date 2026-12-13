@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { TrackReservation } from "@/components/track-reservation";
 import { getPublicSettings } from "@/lib/server";
 
@@ -18,9 +17,7 @@ export default async function TrackPage() {
         </p>
       </div>
       <div className="mt-8">
-        <Suspense fallback={<div className="h-40 rounded-lg border border-line bg-surface" />}>
-          <TrackReservation contact={{ phone: settings.phone, email: settings.email }} />
-        </Suspense>
+        <TrackReservation contact={{ phone: settings.phone, email: settings.email }} />
       </div>
     </div>
   );

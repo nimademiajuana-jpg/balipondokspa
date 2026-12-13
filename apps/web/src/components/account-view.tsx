@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -22,6 +22,7 @@ import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui/feedback";
 import { CustomerStatusBadge } from "@/components/ui/status-badge";
 import { apiFetch, errorMessage } from "@/lib/api-client";
+import { isDemoMode } from "@/lib/demo-mode";
 import type { AuthUser, Reservation } from "@/lib/types";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import { formatDateID, formatDateTimeID, minutesToHHMM, rupiah, todayISO } from "@/lib/utils";
@@ -91,6 +92,12 @@ export function AccountView({
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    // Data demo disimpan di localStorage, jadi muat ulang setelah hidrasi.
+    if (isDemoMode()) void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function canCancel(reservation: Reservation) {
     if (!["PENDING", "CONFIRMED", "RESCHEDULED"].includes(reservation.status)) return false;

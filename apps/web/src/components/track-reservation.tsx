@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { CalendarDays, CheckCircle2, Clock, Mail, MapPin, Phone, Search, UserRound, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
@@ -66,16 +65,15 @@ function ConfirmationNotice({
 }
 
 export function TrackReservation({ contact }: { contact?: { phone: string; email: string } }) {
-  const params = useSearchParams();
-  const [code, setCode] = useState(params.get("code") ?? "");
-  const [phone, setPhone] = useState(params.get("phone") ?? "");
+  const [code, setCode] = useState("");
+  const [phone, setPhone] = useState("");
   const [reservation, setReservation] = useState<Reservation | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
 
-  async function search() {
-    if (!code.trim() || phone.trim().length < 8) {
+  async function runSearch(codeValue: string, phoneValue: string) {
+    if (!codeValue.trim() || phoneValue.trim().length < 8) {
       setError("Isi kode reservasi dan nomor telepon dengan lengkap.");
       return;
     }
@@ -83,7 +81,7 @@ export function TrackReservation({ contact }: { contact?: { phone: string; email
     setError(null);
     try {
       const data = await apiFetch<{ reservation: Reservation }>(
-        `/api/reservations/track?code=${encodeURIComponent(code.trim())}&phone=${encodeURIComponent(phone.trim())}`,
+        `/api/reservations/track?code=${encodeURIComponent(codeValue.trim())}&phone=${encodeURIComponent(phoneValue.trim())}`,
       );
       setReservation(data.reservation);
       setSearched(true);
@@ -96,10 +94,17 @@ export function TrackReservation({ contact }: { contact?: { phone: string; email
     }
   }
 
+  async function search() {
+    await runSearch(code, phone);
+  }
+
   useEffect(() => {
-    if (params.get("code") && params.get("phone")) {
-      void search();
-    }
+    const params = new URLSearchParams(window.location.search);
+    const initialCode = params.get("code") ?? "";
+    const initialPhone = params.get("phone") ?? "";
+    setCode(initialCode);
+    setPhone(initialPhone);
+    if (initialCode && initialPhone) void runSearch(initialCode, initialPhone);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

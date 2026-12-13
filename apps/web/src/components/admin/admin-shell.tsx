@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { NotificationBell } from "@/components/notification-bell";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { apiFetch } from "@/lib/api-client";
+import { isDemoMode } from "@/lib/demo-mode";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import type { AuthUser } from "@/lib/types";
@@ -82,7 +84,7 @@ export function AdminShell({ user, children }: { user: AuthUser; children: React
   }
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    await apiFetch("/api/auth/logout", { method: "POST" });
     router.push("/masuk");
     router.refresh();
   }
@@ -153,7 +155,7 @@ export function AdminShell({ user, children }: { user: AuthUser; children: React
           </button>
         </div>
         <p className="mt-3 text-[10px] leading-relaxed text-white/35">
-          Mode lokal · PostgreSQL
+          {isDemoMode() ? "Mode demo · data browser" : "Mode lokal · PostgreSQL"}
         </p>
       </div>
     </div>
