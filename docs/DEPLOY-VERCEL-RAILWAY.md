@@ -1,94 +1,199 @@
-# Deploy: Web (Vercel) + API & PostgreSQL (Railway)
+# Deploy multi-pengguna: Web di Vercel + API & PostgreSQL di Railway
 
-Arsitektur ini memakai dua platform:
+Panduan ini mengubah aplikasi dari **mode demo browser** menjadi aplikasi online
+dengan satu database bersama, sehingga reservasi dari pengguna mana pun terlihat
+oleh admin.
 
 ```
-Browser → Vercel (Next.js)
-              └── /api/*  →  https://<api>.up.railway.app  (rewrite)
-                                   └── PostgreSQL (Railway)
+Browser -> https://balipondokspaubud.vercel.app (Next.js di Vercel)
+                     |
+                     +-- /api/* -> https://<api>.up.railway.app (Express)
+                                        |
+                                        +-- PostgreSQL (Railway)
 ```
 
-- **Web** di Vercel (publik, HTTPS).
-- **API** Express di Railway (publik, HTTPS karena Vercel harus bisa menjangkau).
-- **PostgreSQL** di Railway.
-- Cookie login tetap same-origin karena browser hanya melihat domain Vercel; rewrite meneruskan `Set-Cookie`.
-
-> Jangan deploy Root Directory `./` di Vercel. Repo ini monorepo; deploy **apps/web** saja.
+> Web tetap di Vercel. Yang ditambahkan ke Railway hanya **API + PostgreSQL**.
 
 ---
 
-## 1. Deploy API + PostgreSQL ke Railway (lakukan dulu)
+## File yang sudah disiapkan
 
-Ikuti `docs/DEPLOY-RAILWAY.md` dengan penyesuaian:
+| File | Fungsi |
+|---|---|
+| `railway.json` | Konfigurasi build/deploy API di Railway (Dockerfile, pre-deploy `db:push`, healthcheck). |
+| `Dockerfile.api` | Build API Express + Prisma menjadi image produksi. |
+| `docs/railway.env.example` | Daftar environment variable untuk service API. |
+| `apps/api/prisma/seed-production.ts` | Membuat admin, layanan, terapis, dan bed tanpa data demo. |
+| `scripts/check-deploy.ps1` | Cek API, Vercel, dan proxy `/api` setelah deploy. |
 
-1. Buat project Railway + **PostgreSQL**.
-2. Service **api** dari repo GitHub yang sama:
-   - Dockerfile: `Dockerfile.api`
-   - Pre-deploy command: `npm run db:push`
-   - **Generate Domain** (public) → catat `https://<api>.up.railway.app`
-     (berbeda dari panduan lama yang privat, karena Vercel mengakses lewat internet)
-3. Variables API:
+---
+
+## 1. Buat project Railway + PostgreSQL
+
+1. Buka <https://railway.com> dan login dengan GitHub.
+2. **New Project** -> **Empty Project**.
+3. Klik **+ New** -> **Database** -> **PostgreSQL**.
+4. Tunggu sampai database berstatus **Active**.
+5. Buka service PostgreSQL -> tab **Variables**, pastikan `DATABASE_URL` ada.
+
+**Checkpoint:** database sudah Active dan `DATABASE_URL` tersedia.
+
+---
+
+## 2. Buat service API
+
+1. Di project yang sama: **+ New** -> **GitHub Repo**.
+2. Pilih repo `nimademiajuana-jpg/balipondokspa_uas`.
+3. Buka service tersebut, lalu **Settings**:
+   - **Build -> Builder**: `Dockerfile`
+   - **Build -> Dockerfile Path**: `Dockerfile.api`
+   - **Networking -> Public Networking**: klik **Generate Domain**
+     (Vercel harus bisa menjangkau API lewat internet, jadi domain publik diperlukan)
+4. Catat domain API, contoh:
+   ```
+   https://bali-pondok-spa-api.up.railway.app
+   ```
+5. Buka **Variables** -> **Raw Editor**, isi berdasarkan
+   `docs/railway.env.example`:
+
    ```env
    DATABASE_URL=${{Postgres.DATABASE_URL}}
    NODE_ENV=production
    PORT=4000
-   SESSION_SECRET=<random-panjang>
-   WEB_ORIGIN=https://<domain-vercel>
-   APP_URL=https://<domain-vercel>
+   SESSION_SECRET=<hasil-generate>
+   WEB_ORIGIN=https://balipondokspaubud.vercel.app
+   APP_URL=https://balipondokspaubud.vercel.app
    ```
-   `WEB_ORIGIN` boleh diisi sementara; perbarui setelah domain Vercel diketahui.
-4. Bootstrap produksi (tanpa data demo):
-   ```env
-   ADMIN_EMAIL=...
-   ADMIN_PASSWORD=...
+
+   Generate `SESSION_SECRET` di PowerShell:
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
    ```
-   Jalankan `npm run db:seed:production` sekali, lalu hapus `ADMIN_PASSWORD`.
-5. Cek `https://<api>.up.railway.app/api/health` → `{"ok":true,"database":"up"}`.
+
+6. Deploy. `railway.json` otomatis menjalankan:
+   - build dari `Dockerfile.api`
+   - pre-deploy `npm run db:push` (membuat tabel)
+   - healthcheck `GET /api/health`
+
+**Checkpoint:** buka `https://<domain-api>/api/health` di browser.
+Hasil yang benar:
+
+```json
+{"ok":true,"service":"bali-pondok-spa-api","database":"up"}
+```
+
+Kalau hasilnya 503 atau error, jangan lanjut ke Vercel dulu.
 
 ---
 
-## 2. Deploy Web ke Vercel
+## 3. Buat akun admin produksi (sekali saja)
 
-Pada layar Vercel yang mendeteksi dua aplikasi:
+1. Tambahkan variables sementara di service API:
 
-1. **Jangan** pilih “Create Services”/Root `./`.
-2. Pilih kartu **web — Next.js** (bukan api/Express).
-3. Setting project:
-   - **Root Directory**: `apps/web`
-   - **Framework Preset**: Next.js
-   - **Build Command**: default (`next build`)
-   - **Install Command**: default
-4. **Environment Variables** (Production, Preview, Development):
    ```env
-   API_URL=https://<api>.up.railway.app
+   ADMIN_EMAIL=admin@domainanda.com
+   ADMIN_PASSWORD=<password-kuat-minimal-10-karakter>
+   ADMIN_NAME=Admin Bali Pondok Spa
    ```
-   `API_URL` dipakai saat build (rewrite `/api` dikompilasi), jadi isi sebelum deploy pertama.
-5. Deploy → catat domain `https://<project>.vercel.app`.
-6. Kembali ke Railway → API → ubah:
-   ```env
-   WEB_ORIGIN=https://<project>.vercel.app
-   APP_URL=https://<project>.vercel.app
-   ```
-   Redeploy API.
 
-Jika `API_URL` berubah di kemudian hari, **redeploy web** agar rewrite ikut diperbarui.
+2. Buka service API -> menu **...** -> **Run command**, jalankan:
+
+   ```
+   npm run db:seed:production
+   ```
+
+   Atau lewat Railway CLI:
+
+   ```powershell
+   railway run --service api npm run db:seed:production
+   ```
+
+3. Setelah berhasil, **hapus `ADMIN_PASSWORD`** dari Variables (simpan password
+   di tempat aman). Jangan hapus `ADMIN_EMAIL`.
+
+**Checkpoint:** login admin bisa dipakai setelah `API_URL` di Vercel diatur.
+Database produksi tidak berisi akun demo.
 
 ---
 
-## 3. Verifikasi
+## 4. Hubungkan Vercel ke API
 
-- Buka `https://<project>.vercel.app/beranda` → tampil.
-- `https://<project>.vercel.app/api/health` → `{"ok":true,...}` (bukti rewrite ke Railway).
-- Login admin di `/masuk` → masuk ke `/admin`.
-- Buat reservasi pelanggan → muncul di admin.
-- Export PDF laporan → terunduh.
+1. Buka Vercel -> project `bali_pondok_spa_ubud` -> **Settings** ->
+   **Environment Variables**.
+2. Tambahkan untuk Production, Preview, dan Development:
+
+   ```env
+   API_URL=https://<domain-api-railway>
+   ```
+
+3. **Deployments** -> deploy terakhir -> **Redeploy** (tanpa cache).
+
+Setelah `API_URL` ada, `next.config.ts` tidak lagi mengaktifkan mode demo.
+Semua data masuk ke PostgreSQL dan bisa diakses dari perangkat mana pun.
+
+**Checkpoint:** banner "Mode demo" di situs harus hilang setelah redeploy.
 
 ---
 
-## 4. Catatan penting
+## 5. Verifikasi satu per satu
 
-- Vercel **bukan** tempat database; PostgreSQL tetap di Railway.
-- API harus punya domain publik agar bisa dijangkau Vercel.
-- Jangan commit `.env`. Semua secret diisi lewat dashboard Vercel/Railway.
-- Untuk produksi: ganti akun demo, set `SESSION_SECRET` acak, dan jangan bagikan link admin.
-- Alternatif all-Vercel (API sebagai serverless function) memerlukan perubahan kode backend dan tidak termasuk panduan ini.
+Jalankan script yang sudah disiapkan:
+
+```powershell
+.\scripts\check-deploy.ps1 -ApiUrl "https://<domain-api-railway>" -WebUrl "https://balipondokspaubud.vercel.app"
+```
+
+Script memeriksa:
+
+- [x] API hidup dan database terhubung
+- [x] `/masuk` Vercel merespons 200
+- [x] Banner mode demo sudah hilang
+- [x] Proxy `/api/health` dari Vercel berhasil ke Railway
+
+Lalu cek manual:
+
+- [ ] Login admin -> dashboard tampil
+- [ ] Buat reservasi dari HP -> muncul di dashboard admin di laptop
+- [ ] Login pelanggan `sarah@demo.id` **tidak** berlaku lagi di produksi
+      (akun demo hanya ada di mode browser)
+- [ ] Ganti data terapis/bed/layanan lewat menu admin
+- [ ] Coba buka dari jaringan/HP lain
+
+---
+
+## 6. Checklist keamanan
+
+- [ ] `SESSION_SECRET` acak dan kuat, bukan contoh.
+- [ ] `ADMIN_PASSWORD` sudah dihapus dari Variables setelah bootstrap.
+- [ ] `WEB_ORIGIN` dan `APP_URL` memakai domain Vercel yang benar.
+- [ ] API memakai HTTPS (domain publik Railway).
+- [ ] Jangan bagikan link `/admin` dan password admin ke publik.
+- [ ] Data demo (`sarah@demo.id`, `budi@demo.id`) tidak ada di database produksi.
+- [ ] Backup database Railway diaktifkan bila tersedia di plan Anda.
+
+---
+
+## 7. Troubleshooting
+
+| Gejala | Penyebab & solusi |
+|---|---|
+| API 503 di `/api/health` | PostgreSQL belum Active atau `DATABASE_URL` salah. Pastikan memakai `${{Postgres.DATABASE_URL}}`. |
+| Deploy API gagal di pre-deploy | Cek log `db:push`. Pastikan `DATABASE_URL` terpasang dan database bisa diakses. |
+| Vercel masih menampilkan "Mode demo" | `API_URL` belum diisi atau belum redeploy. Set lalu redeploy tanpa cache. |
+| `/api/health` di Vercel 404 | Rewrite tidak terbentuk. Pastikan `API_URL` diisi saat build lalu redeploy. |
+| Login berhasil tetapi balik ke `/masuk` | Cookie `Secure` membutuhkan HTTPS. Akses lewat domain Vercel, bukan IP/localhost. |
+| Reservasi tidak muncul di admin | Frontend masih memakai localStorage (mode demo). Pastikan `API_URL` aktif. |
+| `P1001` database unreachable | Database Railway belum Active atau reference variable salah. |
+| CORS error | `WEB_ORIGIN` harus persis `https://balipondokspaubud.vercel.app` (tanpa slash di akhir). |
+
+---
+
+## 8. Catatan tentang mode demo
+
+Mode demo sekarang berguna untuk presentasi tanpa backend. Tapi datanya
+**hanya tersimpan di browser masing-masing** dan tidak bisa dipakai multi-pengguna.
+Setelah `API_URL` diatur, aplikasi otomatis memakai database Railway.
+
+Untuk kembali ke mode demo sementara: hapus `API_URL` dari environment Vercel,
+lalu redeploy. Untuk produksi, biarkan `API_URL` terpasang.
